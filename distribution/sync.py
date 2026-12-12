@@ -17,6 +17,11 @@ tag = f"v{version}"
 current = version == live["version"]
 names = {"darwin-arm64": f"runshi-polis-{version}-arm64.dmg", "win32-x64": f"runshi-polis-setup-{version}.exe"}
 if current:
+    revision = live.get("revision", 1)
+    if type(revision) is not int or revision < 1:
+        raise ValueError("Invalid revision")
+    if revision > 1:
+        names = {k: name.replace(version, f"{version}-r{revision}") for k,name in names.items()}
     files = {name: live["sha256"][platform] for platform, name in names.items()}
     for platform, name in names.items():
         assert live["downloads"][platform] == base + "/downloads/" + name
